@@ -1,3 +1,4 @@
+import { BOUNDLESS_UNSUPPORTED, isBoundlessBlack2 } from "./boundless";
 import { NintendoDSRom } from "../nds/rom";
 import manifest from "../assets/codeinjection/megaEvolutionManifest.json";
 import { recordGenericChange } from "./actionChangelog";
@@ -151,6 +152,7 @@ export function getMegaEvolutionStatus(project: ProjectState): MegaEvolutionStat
   const version = megaEvolutionVersion(project);
   const status: MegaEvolutionStatus = { supported: false, installed: false, updateAvailable: false, compatible: false, canUninstall: false, routes: 0, message: "" };
   if (!version) return { ...status, message: "Mega Evolution supports US Black, White, Black 2 and White 2." };
+  if (isBoundlessBlack2(project)) return { ...status, message: BOUNDLESS_UNSUPPORTED };
   status.supported = true;
   status.installed = isMegaEvolutionInstalled(project);
   status.routes = project.codeInjection?.megaEvolution?.routes.length ?? 0;

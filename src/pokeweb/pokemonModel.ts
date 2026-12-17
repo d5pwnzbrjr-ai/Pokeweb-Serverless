@@ -1,3 +1,4 @@
+import { isBoundlessBlack2 } from "./boundless";
 import { isAbsentExpansionSlot, nationalNumberOf, speciesExpansionConfig } from "./speciesExpansionIds";
 import { readU16, writeU16 } from "../nds/binary";
 import { recordFieldChange, recordGenericChange } from "./actionChangelog";
@@ -230,7 +231,7 @@ export function getPokemonPersonalIds(project: ProjectState): number[] {
 }
 
 export function usesWhite2UpgradePokemonData(project: ProjectState): boolean {
-  if (project.session.baseRom !== "BW2") return false;
+  if (project.session.baseRom !== "BW2" || isBoundlessBlack2(project)) return false;
   // The species expansion's personal archive is as long, with retail's record layouts.
   if (!speciesExpansionConfig(project) && (project.narcs.personal?.fileCount ?? 0) >= WHITE2UPGRADE_MIN_PERSONAL_FILES) return true;
   if (project.narcs.evolutions?.rawFiles.some((file) => file.length >= WHITE2UPGRADE_EVOLUTION_RECORD_LENGTH)) return true;
@@ -238,7 +239,8 @@ export function usesWhite2UpgradePokemonData(project: ProjectState): boolean {
 }
 
 export function learnsetMoveLimit(project: ProjectState): number {
-  return usesWhite2UpgradePokemonData(project) ? WHITE2UPGRADE_LEARNSET_MAX_MOVES : RETAIL_LEARNSET_MAX_MOVES;
+  // Boundless learnsets can be longer than retail's: read every slot the format decodes, so none are cut off.
+  return usesWhite2UpgradePokemonData(project) || isBoundlessBlack2(project) ? WHITE2UPGRADE_LEARNSET_MAX_MOVES : RETAIL_LEARNSET_MAX_MOVES;
 }
 
 export function evolutionSlotCount(project: ProjectState): number {
@@ -538,7 +540,9 @@ export function insertPokemonLearnsetMove(project: ProjectState, speciesId: numb
   if (!record.raw || !record.readable) throw new Error(`Unable to update learnsets ${speciesId}`);
   const limit = learnsetMoveLimit(project);
   const entries = learnsetEntries(record.raw, limit);
-  if (entries.length >= limit) throw new Error(`Learnset cannot exceed ${limit} moves`);
+  // How many moves the Boundless game reads is unknown, so don't grow a learnset past retail's size.
+  const growLimit = isBoundlessBlack2(project) ? RETAIL_LEARNSET_MAX_MOVES : limit;
+  if (entries.length >= growLimit) throw new Error(`Learnset cannot exceed ${growLimit} moves`);
 
   const insertAt = Math.max(0, Math.min(index, entries.length));
   const template = entries[Math.max(0, insertAt - 1)] ?? entries[insertAt] ?? { moveId: firstUsableMoveId(project), level: 1 };
@@ -928,6 +932,10 @@ export function setPokemonEvolutions(project: ProjectState, speciesId: number, r
 }
 
 function applyLearnsetEntries(project: ProjectState, raw: RawRecord, readable: ReadableRecord, entries: Array<{ moveId: number; level: number }>, limit = learnsetMoveLimit(project)): void {
+  // A record past the decoded slots would lose its tail when rewritten.
+  if (isBoundlessBlack2(project) && (raw[`move_id_${WHITE2UPGRADE_LEARNSET_MAX_MOVES - 1}`] ?? 65535) !== 65535) {
+    throw new Error("This learnset is too long to edit without losing moves.");
+  }
   for (let index = 0; index < WHITE2UPGRADE_LEARNSET_MAX_MOVES; index += 1) {
     delete raw[`move_id_${index}`];
     delete raw[`lvl_learned_${index}`];

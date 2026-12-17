@@ -1,3 +1,4 @@
+import { BOUNDLESS_UNSUPPORTED, isBoundlessBlack2 } from "./boundless";
 import manifest from "../assets/codeinjection/itemExpansionManifest.json";
 import cgearManifest from "../assets/codeinjection/cgearQuickActionsManifest.json";
 import cgearReduxManifest from "../assets/codeinjection/cgearQuickActionsReduxManifest.json";
@@ -150,6 +151,7 @@ export function getItemExpansionStatus(project: ProjectState): ItemExpansionStat
   const version = itemExpansionVersion(project);
   const status: ItemExpansionStatus = { supported: false, installed: false, complete: false, updateAvailable: false, compatible: false, canUninstall: false, authoredExtraItems: 0, message: "" };
   if (!version) return { ...status, message: "The item expansion supports US Black, White, Black 2 and White 2." };
+  if (isBoundlessBlack2(project)) return { ...status, message: BOUNDLESS_UNSUPPORTED };
   status.supported = true;
   const parts = stagedPaths(project, version);
   status.installed = parts.length > 0 && Boolean(project.codeInjection?.itemExpansion);

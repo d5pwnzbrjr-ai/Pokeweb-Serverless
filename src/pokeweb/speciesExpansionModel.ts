@@ -1,3 +1,4 @@
+import { BOUNDLESS_UNSUPPORTED, isBoundlessBlack2 } from "./boundless";
 import manifestJson from "../assets/codeinjection/speciesExpansionManifest.json";
 import { insertKoMoveLearnsetMembers } from "./koMoveLearnsetModel";
 import indexJson from "../assets/data/speciesExpansionIndex.json";
@@ -142,6 +143,7 @@ export function getSpeciesExpansionStatus(project: ProjectState): SpeciesExpansi
   const nationals = installedExpansionNationals(project);
   const base = { supported, installed: Boolean(config), ready: false, count: nationals.length, nationals };
   if (!supported) return { ...base, message: "The species expansion supports US Black 2 and White 2." };
+  if (isBoundlessBlack2(project)) return { ...base, supported: false, message: BOUNDLESS_UNSUPPORTED };
   if (config) {
     // Some species can be installed now and others later: each keeps its number.
     if (nationals.length < config.count) return { ...base, ready: true, message: `${nationals.length} of ${config.count} species are installed.` };
