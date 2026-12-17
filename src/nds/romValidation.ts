@@ -5,6 +5,12 @@ export function validateDsRomSections(source: Uint8Array): void {
   if (source.length < 0x4000) throw new Error("The ROM is too small: its native DS header is incomplete.");
   const headerSize = readU32(source, 0x84) || 0x4000;
   if (headerSize < 0x200 || headerSize > source.length) throw new Error("The ROM declares an invalid native header size.");
+  // Some ROM hacks (e.g. Boundless Black 2) obfuscate the ARM9 ROM offset at
+  // 0x20. When the declared span lies outside the image, fall back to the
+  // standard DS header offset 0x4000 where the ARM9 binary actually resides.
+  let arm9Start = readU32(source, 0x20);
+  const arm9Length = readU32(source, 0x2c);
+  if (arm9Start + arm9Length > source.length) arm9Start = 0x4000;
   const span = (start: number, length: number, name: string, required = true): void => {
     // Several repackers leave a nonzero pointer for an empty overlay table.
     if (!required && !length) return;
@@ -16,7 +22,10 @@ export function validateDsRomSections(source: Uint8Array): void {
     [0x20, 0x2c, "ARM9 program", true], [0x30, 0x3c, "ARM7 program", true],
     [0x40, 0x44, "filename table", true], [0x48, 0x4c, "file allocation table", true],
     [0x50, 0x54, "ARM9 overlay table", false], [0x58, 0x5c, "ARM7 overlay table", false],
-  ] as const) span(readU32(source, offset), readU32(source, size), name, required);
+  ] as const) span(
+    offset === 0x20 ? arm9Start : readU32(source, offset),
+    readU32(source, size), name, required,
+  );
   const fatAt = readU32(source, 0x48), fatSize = readU32(source, 0x4c);
   if (fatSize % 8 || readU32(source, 0x54) % 32 || readU32(source, 0x5c) % 32) throw new Error("The ROM's native file or overlay table has an invalid size.");
   for (let at = fatAt; at < fatAt + fatSize; at += 8) {

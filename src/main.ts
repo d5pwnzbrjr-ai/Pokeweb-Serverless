@@ -71,6 +71,7 @@ import { NARC } from "./nds/narc";
 import { NintendoDSRom } from "./nds/rom";
 import { ensureActionChangelog, renderActionChangelogText, resetActionChangelog } from "./pokeweb/actionChangelog";
 import { exportModifiedRom } from "./pokeweb/exportRom";
+import { exportFullDecomp, downloadFullDecomp } from "./pokeweb/fullDecompExport";
 import { createExportDebugReport } from "./pokeweb/exportDebugReport";
 import { showExportFailureDialog } from "./ui/exportFailureDialog";
 import { renderLauncherTitleEditor } from "./ui/launcherTitleEditor";
@@ -143,7 +144,7 @@ import { commitButtonAttributes, downloadRevisionText, isCommitShortcut, promptV
 import { bytesBlob, downloadBlob, escapeHtml } from "./ui/dom";
 import { DISCORD_INVITE_URL, NARC_LABELS, renderHome, type UploadSource } from "./ui/homeEditor";
 import { showRomLoadProgressOverlay, waitForNextPaint } from "./ui/romLoadProgress";
-import { readRomFileGameCode, rejectBoundlessBlackRom } from "./ui/romImportGuard";
+import { readRomFileGameCode } from "./ui/romImportGuard";
 import { homeTabFromHash, homeTabOrDefault, homeTabUrl, type HomeTab } from "./ui/homeTabs";
 // Loaded last so the shared Unova controls win over every legacy stylesheet.
 import "./styles/unova.css";
@@ -591,7 +592,6 @@ export async function startEditor(): Promise<void> {
 
 async function loadCodexDevProject(onProgress: (message: string) => void): Promise<ProjectState | undefined> {
   const source = await openDevRomFile();
-  if (rejectBoundlessBlackRom(source.gameCode, source.cancel)) return undefined;
   onProgress("Reading configured development ROM");
   const localRom = await source.read();
   const loadedProject = await loadProjectFromRomBytes(localRom.bytes, localRom.fileName, {}, onProgress);
@@ -631,9 +631,8 @@ function renderCodexDevBootError(error: unknown): void {
 async function restoreProjectFromCachedRom(): Promise<ProjectState | undefined> {
   try {
     const metadata = await loadActiveRomMetadata();
-    if (metadata?.idCode && rejectBoundlessBlackRom(metadata.idCode)) return undefined;
     const bytes = await loadActiveRomBytes();
-    if (!bytes || rejectBoundlessBlackRom(readAscii(bytes, 12, 4))) return undefined;
+    if (!bytes) return undefined;
     const restored = await loadProjectFromRomBytes(bytes, metadata?.fileName ?? "cached-rom.nds", {
       fairy: metadata?.fairy,
       selectedNarcs: metadata?.selectedNarcs as NarcName[] | undefined,
@@ -1611,6 +1610,8 @@ function renderProjectMenu(): string {
           title="Export the current ROM without version history.">Export for Release</a>
         <a class="header-item ${hasExportBase ? "" : "disabled"}" href="#" data-export-frost-rom="true"
           title="Export Pokeweb's Gen V PMC layout for Frost. Third-party code using hard-coded file IDs is not supported.">Export for Frost</a>
+        <a class="header-item ${hasExportBase ? "" : "disabled"}" href="#" data-export-decomp="true"
+          title="Export a full decompilation of the ROM: all NARC records, scripts, move animations, overlays, ARM9/ARM7, and text banks as JSON.">Export Full Decomp</a>
         <hr>
         <a class="header-item" href="#" data-route="upload">New project</a>
       </div>
@@ -1860,6 +1861,19 @@ function attachNav(): void {
       await saveRom(mode);
     });
   }
+  appRoot.querySelector<HTMLAnchorElement>("[data-export-decomp]")?.addEventListener("click", async (event) => {
+    event.preventDefault();
+    if (!project || !hasExportBase) return;
+    try {
+      const romBytes = project.originalRomBytes ?? await loadActiveRomBytes();
+      if (!romBytes) throw new Error("Original ROM bytes are not available. Please reload the ROM.");
+      const rom = new NintendoDSRom(romBytes);
+      const decomp = exportFullDecomp(project, rom);
+      downloadFullDecomp(decomp, project.session.romName);
+    } catch (error) {
+      window.alert(`Full decomp export failed.\n\n${error instanceof Error ? error.message : String(error)}`);
+    }
+  });
 
   appRoot.querySelector<HTMLButtonElement>("[data-project-commit]")?.addEventListener("click", () => {
     if (project && hasExportBase) void saveRom("commit");
@@ -1927,7 +1941,6 @@ async function refreshRomFromLocalPath(button: HTMLButtonElement): Promise<void>
     showRomLoadProgressOverlay(romPath.split(/[\\/]/u).pop() ?? "local ROM").setError(errorMessage(error));
     return;
   }
-  if (rejectBoundlessBlackRom(source.gameCode, source.cancel)) return;
   if (project !== previousProject) {
     source.cancel();
     return;
@@ -2633,7 +2646,6 @@ function renderSourceRomRecovery(root: HTMLElement, currentProject: ProjectState
     if (!file) return;
     input.disabled = true;
     try {
-      if (rejectBoundlessBlackRom(await readRomFileGameCode(file))) return;
       status.textContent = "Checking source ROM…";
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (project !== currentProject) throw new Error("The active project changed; select the ROM again.");

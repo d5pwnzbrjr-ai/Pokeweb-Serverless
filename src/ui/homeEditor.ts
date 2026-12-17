@@ -5,7 +5,6 @@ import type { ChangelogResult } from "../pokeweb/changelogModel";
 import type { RomRepairResult } from "../pokeweb/romRepairModel";
 import { bytesBlob, downloadBlob } from "./dom";
 import { attachHomeTabs, homeTabUrl, type HomeTab } from "./homeTabs";
-import { readRomFileGameCode, rejectBoundlessBlackRom } from "./romImportGuard";
 import { showRomLoadProgressOverlay, waitForNextPaint } from "./romLoadProgress";
 
 export type UploadSource = File | LocalRomFile;
@@ -359,11 +358,6 @@ export function renderHome(root: HTMLElement, options: HomeOptions): ReturnType<
     uploadControls(true);
     let overlay: ReturnType<typeof showRomLoadProgressOverlay> | undefined;
     try {
-      if (source instanceof File) {
-        if (rejectBoundlessBlackRom(await readRomFileGameCode(source))) return;
-      } else if (rejectBoundlessBlackRom(source.gameCode, source.cancel)) {
-        return;
-      }
       const progress = showRomLoadProgressOverlay(source instanceof File ? source.name : source.fileName);
       overlay = progress;
       const update = (message: string) => {

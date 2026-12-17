@@ -6,7 +6,6 @@ import { ImageCache, RomAssetProvider } from "./assets";
 import { mountViewer } from "./app";
 import { MastersheetSession } from "./session";
 import { ensureMastersheetMarkdown } from "../pokeweb/mastersheetModel";
-import { readRomFileGameCode, rejectBoundlessBlackRom } from "../ui/romImportGuard";
 import { addCacheAlias, cacheKeyFor, loadDraft } from "./editor/storage";
 import { installGameFonts } from "./gameFonts";
 import { applyViewerSettings, setGameFontsAvailable } from "./settings";
@@ -71,10 +70,6 @@ async function openRomFile(file: File): Promise<void> {
  */
 async function openRom(file: Blob, name: string, from: { remembered: boolean; cacheKey?: string }): Promise<void> {
   try {
-    if (rejectBoundlessBlackRom(await readRomFileGameCode(file))) {
-      if (from.remembered) showOpenScreen();
-      return;
-    }
     showStatus(`${from.remembered ? "Reopening" : "Reading"} ${name}…`);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const { loadProjectFromRomBytes } = await import("../pokeweb/loader");

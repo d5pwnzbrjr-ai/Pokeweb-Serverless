@@ -102,6 +102,7 @@ export const VERSION_BY_ID_CODE_PREFIX: Record<string, VersionInfo> = {
   IRB: { generation: "gen5", baseVersion: "B", baseRom: "BW" },
   IRD: { generation: "gen5", baseVersion: "W2", baseRom: "BW2" },
   IRE: { generation: "gen5", baseVersion: "B2", baseRom: "BW2" },
+  IMW: { generation: "gen5", baseVersion: "B2", baseRom: "BW2" },
 };
 
 export const VERSION_BY_ID_CODE_EXACT: Record<string, VersionInfo> = {

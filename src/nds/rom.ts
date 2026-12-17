@@ -74,6 +74,10 @@ export class NintendoDSRom {
     const arm9Offset = readU32(this.data, 0x20);
     this.arm9RamAddress = readU32(this.data, 0x28);
     const arm9Length = readU32(this.data, 0x2c);
+    // Some ROM hacks (e.g. Boundless Black 2) obfuscate the ARM9 ROM offset
+    // field at 0x20. When it points outside the image, fall back to the
+    // standard DS header offset 0x4000 where the ARM9 binary actually lives.
+    const resolvedArm9Offset = arm9Offset + arm9Length > this.data.length ? 0x4000 : arm9Offset;
     const arm9OverlayOffset = readU32(this.data, 0x50);
     const arm9OverlayLength = readU32(this.data, 0x54);
     const arm7OverlayOffset = readU32(this.data, 0x58);
@@ -88,7 +92,7 @@ export class NintendoDSRom {
 
     // Buffer.slice() borrows memory. Own editable sections for every ByteLike input.
     const copy = (start: number, end: number) => new Uint8Array(this.data.subarray(start, end));
-    this.arm9 = copy(arm9Offset, arm9Offset + arm9Length);
+    this.arm9 = copy(resolvedArm9Offset, resolvedArm9Offset + arm9Length);
     this.arm7 = copy(arm7Offset, arm7Offset + arm7Length);
     this.arm9OverlayTable = copy(arm9OverlayOffset, arm9OverlayOffset + arm9OverlayLength);
     this.arm7OverlayTable = copy(arm7OverlayOffset, arm7OverlayOffset + arm7OverlayLength);
