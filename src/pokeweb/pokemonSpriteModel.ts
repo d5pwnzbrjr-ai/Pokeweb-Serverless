@@ -1,3 +1,4 @@
+import { isBoundlessBlack2 } from "./boundless";
 import { expansionSpriteOf, speciesExpansionConfig } from "./speciesExpansionIds";
 import { concatBytes, readAscii, readU16, readU32, writeU16, writeU32 } from "../nds/binary";
 import { NintendoDSRom } from "../nds/rom";
@@ -288,8 +289,8 @@ export function resolvePokemonSpriteId(project: ProjectState, speciesId: number,
 }
 
 function usesW2uExpandedPokegra(project: ProjectState): boolean {
-  // The species expansion's personal archive is as long, but keeps retail's sprite layout.
-  return project.session.baseRom === "BW2" && !speciesExpansionConfig(project) && (project.narcs.personal?.fileCount ?? 0) > 1024;
+  // The species expansion and Boundless personal archives are as long, but are not White2Upgrade.
+  return project.session.baseRom === "BW2" && !isBoundlessBlack2(project) && !speciesExpansionConfig(project) && (project.narcs.personal?.fileCount ?? 0) > 1024;
 }
 
 export function getPokemonSpriteEntry(project: ProjectState, spriteId: number): PokemonSpriteEntry {
