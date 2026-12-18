@@ -39,7 +39,7 @@ describe("Boundless Black 2 sprites", () => {
   }) as unknown as ProjectState;
 
   it("does not remap species to White2Upgrade sprite positions", () => {
-    expect([649, 722, 810, 1023].map((id) => resolvePokemonSpriteId(spriteProject("IMWE"), id))).toEqual([649, 763, 851, 1064]);
+    expect([649, 722, 810, 1023].map((id) => resolvePokemonSpriteId(spriteProject("IMWE"), id))).toEqual([649, 722, 810, 1023]);
     expect(resolvePokemonSpriteId(spriteProject("IREO"), 810)).toBe(1200);
   });
 });
@@ -65,8 +65,9 @@ describe("Boundless Black 2 large sprites", () => {
     romInfo: { idCode: "IMWE" },
     narcs: { personal: { fileCount: 1547, rawFiles: [] } },
   } as unknown as ProjectState;
-  it("uses the same positions as the icons", () => {
-    expect([1, 970, 1013, 1503].map((id) => resolvePokemonSpriteId(p, id))).toEqual([1, 1011, 1054, 1390]);
+  it("uses the species' own number, and the base species for forms", () => {
+    expect([1, 37, 759, 970, 1013].map((id) => resolvePokemonSpriteId(p, id))).toEqual([1, 37, 759, 970, 1013]);
+    expect(resolvePokemonSpriteId(p, 37, 1)).toBe(37);
   });
 });
 

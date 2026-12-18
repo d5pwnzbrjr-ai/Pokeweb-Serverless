@@ -265,13 +265,9 @@ export function retailFormSpriteStart(baseRom: "BW" | "BW2"): number {
 }
 
 export function resolvePokemonSpriteId(project: ProjectState, speciesId: number, formIndex = 0): number {
-  // Boundless numbers its large sprites like its icons (assumed from the icon sheet; unverified on the sprite archive).
-  if (isBoundlessBlack2(project)) {
-    const mapped = resolveBoundlessIconId(project, speciesId, formIndex);
-    if (mapped !== undefined) return mapped;
-    if (formIndex > 0) return resolveBoundlessIconId(project, speciesId, 0) ?? speciesId;
-    return speciesId;
-  }
+  // Boundless large sprites use the species' own number: Vulpix (#37) is correct, while the +41 icon
+  // slot for Thievul (#759) is empty. Forms show the base species' picture until their slots are known.
+  if (isBoundlessBlack2(project)) return speciesId;
   const usesExpandedPokegra = usesW2uExpandedPokegra(project);
   const formSpriteStart = usesExpandedPokegra ? W2U_FORM_SPRITE_START : project.session.baseRom === "BW2" ? BW2_ALT_FORM_SPRITE_START : BW_ALT_FORM_SPRITE_START;
   if (formIndex <= 0) {
