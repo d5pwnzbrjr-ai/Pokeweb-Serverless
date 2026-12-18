@@ -55,6 +55,7 @@ describe("Boundless Black 2 icons", () => {
   it("finds the icons seen on the ROM's icon sheet", () => {
     expect([1, 649, 970, 1013, 1019, 1085].map(icon)).toEqual([1, 649, 1011, 1054, 1060, 1126]);
     expect([1502, 1503, 1519].map(icon)).toEqual([1389, 1390, 1406]);
+    expect([1222, 1255, 1433].map(icon)).toEqual([1222, 1255, 1433]);
   });
 });
 

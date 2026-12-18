@@ -15,6 +15,8 @@ const FIRST_ADDED_SPECIES = 710;
 const FIRST_ADDED_FORM = 1086;
 const ADDED_SPECIES_ICON_SHIFT = 41;
 /** Mega Diancie and the 17 Silvally forms. */
+/** Last icon slot with data; sprite slots run one further. */
+const LAST_OWN_SLOT_ID = 1433;
 const MAPPED_FORMS = { first: 1502, last: 1519, shift: -113 };
 
 /**
@@ -25,5 +27,7 @@ export function boundlessIconId(personalId: number): number | null | undefined {
   if (personalId < FIRST_ADDED_SPECIES) return undefined;
   if (personalId < FIRST_ADDED_FORM) return personalId + ADDED_SPECIES_ICON_SHIFT;
   if (personalId >= MAPPED_FORMS.first && personalId <= MAPPED_FORMS.last) return personalId + MAPPED_FORMS.shift;
+  // Forms 1222-1433 have their own icon and sprite slots (the ROM holds data there up to 1433).
+  if (personalId <= LAST_OWN_SLOT_ID) return personalId;
   return null;
 }
