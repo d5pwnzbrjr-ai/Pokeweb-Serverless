@@ -9,3 +9,21 @@ export function isBoundlessBlack2(project: Pick<ProjectState, "romInfo">): boole
 }
 
 export const BOUNDLESS_UNSUPPORTED = "Not available for Boundless Black 2: it already ships its own expanded content and code.";
+
+// Icon positions in a/0/0/7, read from a numbered sheet of the ROM's own icons.
+const FIRST_ADDED_SPECIES = 710;
+const FIRST_ADDED_FORM = 1086;
+const ADDED_SPECIES_ICON_SHIFT = 41;
+/** Mega Diancie and the 17 Silvally forms. */
+const MAPPED_FORMS = { first: 1502, last: 1519, shift: -113 };
+
+/**
+ * The icon of a Boundless personal record. `undefined` means the record keeps the retail position;
+ * `null` means it's an added form whose icon position isn't known.
+ */
+export function boundlessIconId(personalId: number): number | null | undefined {
+  if (personalId < FIRST_ADDED_SPECIES) return undefined;
+  if (personalId < FIRST_ADDED_FORM) return personalId + ADDED_SPECIES_ICON_SHIFT;
+  if (personalId >= MAPPED_FORMS.first && personalId <= MAPPED_FORMS.last) return personalId + MAPPED_FORMS.shift;
+  return null;
+}

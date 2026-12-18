@@ -1,4 +1,4 @@
-import { isBoundlessBlack2 } from "./boundless";
+import { boundlessIconId, isBoundlessBlack2 } from "./boundless";
 import { expansionSpriteOf, speciesExpansionConfig } from "./speciesExpansionIds";
 import { concatBytes, readAscii, readU16, readU32, writeU16, writeU32 } from "../nds/binary";
 import { NintendoDSRom } from "../nds/rom";
@@ -265,6 +265,13 @@ export function retailFormSpriteStart(baseRom: "BW" | "BW2"): number {
 }
 
 export function resolvePokemonSpriteId(project: ProjectState, speciesId: number, formIndex = 0): number {
+  // Boundless numbers its large sprites like its icons (assumed from the icon sheet; unverified on the sprite archive).
+  if (isBoundlessBlack2(project)) {
+    const mapped = resolveBoundlessIconId(project, speciesId, formIndex);
+    if (mapped !== undefined) return mapped;
+    if (formIndex > 0) return resolveBoundlessIconId(project, speciesId, 0) ?? speciesId;
+    return speciesId;
+  }
   const usesExpandedPokegra = usesW2uExpandedPokegra(project);
   const formSpriteStart = usesExpandedPokegra ? W2U_FORM_SPRITE_START : project.session.baseRom === "BW2" ? BW2_ALT_FORM_SPRITE_START : BW_ALT_FORM_SPRITE_START;
   if (formIndex <= 0) {
@@ -493,6 +500,10 @@ export function resolvePokemonIconAddress(
   formIndex = 0,
   spriteId = resolvePokemonSpriteId(project, speciesId, formIndex),
 ): PokemonIconAddress {
+  if (isBoundlessBlack2(project)) {
+    const icon = resolveBoundlessIconId(project, speciesId, formIndex) ?? spriteId;
+    return { archiveSpriteId: icon, paletteKey: icon };
+  }
   if (!usesW2uExpandedPokegra(project)) return { archiveSpriteId: spriteId, paletteKey: spriteId };
 
   const formOwner = formIndex <= 0 ? findPokemonPersonalFormOwner(project, speciesId) : undefined;
@@ -524,6 +535,16 @@ export function resolvePokemonIconAddress(
     };
   }
   return { archiveSpriteId: spriteId, paletteKey: formIndex > 0 ? spriteId : speciesId };
+}
+
+function resolveBoundlessIconId(project: ProjectState, speciesId: number, formIndex: number): number | undefined {
+  const firstFormId = formIndex > 0 ? Number(decodeRecord(project, "personal", speciesId).raw?.form_id ?? 0) : 0;
+  const personalId = firstFormId > 0 ? firstFormId + formIndex - 1 : speciesId;
+  const icon = boundlessIconId(personalId);
+  if (icon !== null) return icon;
+  // An added form with no known position shows its species' icon.
+  const owner = firstFormId > 0 ? speciesId : findPokemonPersonalFormOwner(project, personalId)?.speciesId;
+  return owner === undefined ? undefined : boundlessIconId(owner) ?? owner;
 }
 
 export function isW2uDirectMegaIconForm(speciesId: number, formIndex: number, firstFormId = 0): boolean {
