@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { evolutionSlotCount, learnsetMoveLimit, usesWhite2UpgradePokemonData } from "../pokeweb/pokemonModel";
+import { canAddPokemonForm, getPokemonFormDeletionAvailability } from "../pokeweb/pokemonFormModel";
 import { resolvePokemonIconAddress, resolvePokemonSpriteId } from "../pokeweb/pokemonSpriteModel";
 import type { ProjectState } from "../pokeweb/projectStore";
 
@@ -65,5 +66,13 @@ describe("Boundless Black 2 large sprites", () => {
   } as unknown as ProjectState;
   it("uses the same positions as the icons", () => {
     expect([1, 970, 1013, 1503].map((id) => resolvePokemonSpriteId(p, id))).toEqual([1, 1011, 1054, 1390]);
+  });
+});
+
+describe("Boundless Black 2 forms", () => {
+  it("reports that forms can't be deleted instead of throwing, so form pages still open", () => {
+    const p = { session: { baseRom: "BW2" }, romInfo: { idCode: "IMWE" }, narcs: {} } as unknown as ProjectState;
+    expect(getPokemonFormDeletionAvailability(p, 1503).deletable).toBe(false);
+    expect(canAddPokemonForm(p)).toBe(false);
   });
 });

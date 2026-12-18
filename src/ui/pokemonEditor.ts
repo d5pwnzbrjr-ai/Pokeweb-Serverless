@@ -28,6 +28,7 @@ import {
   type AddPokemonFormResult,
   type DeletePokemonFormResult,
 } from "../pokeweb/pokemonFormModel";
+import { isBoundlessBlack2 } from "../pokeweb/boundless";
 import { findPokemonPersonalFormOwner, pokemonPersonalDisplayIds, pokemonSpeciesLabel } from "../pokeweb/pokemonLabels";
 import {
   getPokemonTextInfo,
@@ -520,6 +521,7 @@ function renderExpanded(project: ProjectState, record: PokemonEditorRecord): str
   const koMoves = koMovesAvailable ? getPokemonKoMoves(project, record.id) : [];
   const koMirror = koMovesAvailable ? koMoveMirrorSource(project, record.id) : undefined;
   const addFormReady =
+    !isBoundlessBlack2(project) &&
     !isGen4Project(project) &&
     Boolean(
       project.narcs.personal &&
