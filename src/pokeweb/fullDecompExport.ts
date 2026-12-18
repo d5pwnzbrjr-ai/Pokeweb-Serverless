@@ -158,7 +158,7 @@ export function exportFullDecomp(project: ProjectState, rom: NintendoDSRom): Ful
   }
   const storyTexts: Record<string, string[]> = {};
   for (const [bank, entries] of Object.entries(project.texts.storyTexts ?? {})) {
-    if (entries) storyTexts[bank] = entries as string[];
+    if (entries) storyTexts[bank] = entries as unknown as string[];
   }
 
   return {
