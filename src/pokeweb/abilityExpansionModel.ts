@@ -1,3 +1,4 @@
+import { BOUNDLESS_UNSUPPORTED, isBoundlessBlack2 } from "./boundless";
 import descriptionsJson from "../assets/data/abilityLibraryDescriptions.json";
 import { recordGenericChange } from "./actionChangelog";
 import { createCustomAbilities, supportsAbilityEditor } from "./abilityEffectsModel";
@@ -77,6 +78,7 @@ export function freeAbilitySlots(project: ProjectState): number {
 }
 
 export function getAbilityExpansionStatus(project: ProjectState): AbilityExpansionStatus {
+  if (isBoundlessBlack2(project)) return { supported: false, ready: false, installed: 0, freeSlots: 0, message: BOUNDLESS_UNSUPPORTED };
   const supported = supportsAbilityEditor(project) && !!project.texts.banks.abilities?.length;
   const installed = supported ? abilityExpansionRows(project).filter((row) => row.installedAs !== undefined).length : 0;
   const freeSlots = supported ? freeAbilitySlots(project) : 0;

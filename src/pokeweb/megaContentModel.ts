@@ -1,3 +1,4 @@
+import { BOUNDLESS_UNSUPPORTED, isBoundlessBlack2 } from "./boundless";
 import contentJson from "../assets/data/megaContent.json";
 import { unzipSync } from "fflate";
 import { recordGenericChange } from "./actionChangelog";
@@ -110,6 +111,7 @@ export function getMegaContentStatus(project: ProjectState): MegaContentStatus {
     universalMissing: installed && !project.codeInjection?.megaEvolution?.universalStones,
     gmaxForms: project.codeInjection?.megaEvolution?.content?.forms.filter((form) => form.key.startsWith("GMAX_MEGA_")).length ?? 0, message: "" };
   if (!supported) return { ...status, message: "Mega Pokémon support US Black, White, Black 2 and White 2." };
+  if (isBoundlessBlack2(project)) return { ...status, supported: false, message: BOUNDLESS_UNSUPPORTED };
   if (installed) return { ...status, message: `${status.forms} Mega forms are installed.` };
   if (!isItemExpansionInstalled(project)) {
     const items = getItemExpansionStatus(project); // installed with the Mega content: the Mega Stones use item IDs 657-780

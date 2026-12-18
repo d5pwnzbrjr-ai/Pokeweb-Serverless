@@ -1,3 +1,4 @@
+import { isBoundlessBlack2 } from "./boundless";
 import { firstAppendedFormRecord } from "./speciesExpansionIds";
 import { recordGenericChange } from "./actionChangelog";
 import { BW2_MESSAGE_BANKS, BW_MESSAGE_BANKS, isGen4Project, type NarcName } from "./constants";
@@ -77,6 +78,7 @@ export function canAddPokemonForm(project: ProjectState): boolean {
 }
 
 export function getPokemonFormDeletionAvailability(project: ProjectState, requestedPersonalId: number): PokemonFormDeletionAvailability {
+  if (isBoundlessBlack2(project)) throw new Error("Adding forms isn't supported for Boundless Black 2.");
   if (isGen4Project(project)) return { deletable: false, reason: "Delete Form currently supports Black/White and Black 2/White 2 ROMs only." };
   const owner = findPokemonPersonalFormOwner(project, requestedPersonalId);
   if (!owner) return { deletable: false, reason: "Only stat-bearing alternate forms can be deleted." };

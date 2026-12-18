@@ -1,3 +1,4 @@
+import { BOUNDLESS_UNSUPPORTED, isBoundlessBlack2 } from "./boundless";
 import { firstAppendedFormRecord } from "./speciesExpansionIds";
 import contentJson from "../assets/data/regionalForms.json";
 import zenModeManifest from "../assets/codeinjection/regionalZenModeManifest.json";
@@ -159,6 +160,7 @@ export function getRegionalFormsStatus(project: ProjectState): RegionalFormsStat
   if (!["B", "W", "B2", "W2"].includes(version) || project.session.generation === "gen4") {
     return { ...status, message: "Regional forms support US Black, White, Black 2 and White 2." };
   }
+  if (isBoundlessBlack2(project)) return { ...status, message: BOUNDLESS_UNSUPPORTED };
   status.supported = true;
   if (detectWhite2UpgradeDlls(project) || detectBlack2UpgradeDlls(project) || (project.narcs.personal && usesWhite2UpgradePokemonData(project))) {
     return { ...status, supported: false, message: "This ROM already includes regional forms from an expansion." };
