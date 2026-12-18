@@ -67,6 +67,7 @@ export type PokemonFormDeletionAvailability =
 
 export function canAddPokemonForm(project: ProjectState): boolean {
   return (
+    !isBoundlessBlack2(project) &&
     !isGen4Project(project) &&
     Boolean(project.narcs.personal) &&
     Boolean(project.narcs.learnsets) &&
@@ -78,7 +79,7 @@ export function canAddPokemonForm(project: ProjectState): boolean {
 }
 
 export function getPokemonFormDeletionAvailability(project: ProjectState, requestedPersonalId: number): PokemonFormDeletionAvailability {
-  if (isBoundlessBlack2(project)) throw new Error("Adding forms isn't supported for Boundless Black 2.");
+  if (isBoundlessBlack2(project)) return { deletable: false, reason: "Deleting forms isn't supported for Boundless Black 2." };
   if (isGen4Project(project)) return { deletable: false, reason: "Delete Form currently supports Black/White and Black 2/White 2 ROMs only." };
   const owner = findPokemonPersonalFormOwner(project, requestedPersonalId);
   if (!owner) return { deletable: false, reason: "Only stat-bearing alternate forms can be deleted." };
@@ -226,6 +227,7 @@ export function deletePokemonForm(project: ProjectState, requestedPersonalId: nu
 }
 
 export function addPokemonForm(project: ProjectState, requestedSpeciesId: number): AddPokemonFormResult {
+  if (isBoundlessBlack2(project)) throw new Error("Adding forms isn't supported for Boundless Black 2.");
   if (isGen4Project(project)) throw new Error("Add Form currently supports Black/White and Black 2/White 2 ROMs only.");
   const personal = requiredStore(project, "personal");
   const learnsets = requiredStore(project, "learnsets");
